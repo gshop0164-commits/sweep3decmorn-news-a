@@ -3,7 +3,7 @@
 // byte-for-byte, so the two grader runs always write the same bytes.
 // Run locally with: mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { copyFileSync, existsSync, readFileSync, statSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
@@ -24,6 +24,9 @@ if (size === null || size.width > 1024 || size.height > 1024) {
   console.error('main.ts: entry.png is not a PNG of at most 1024x1024');
   process.exit(1);
 }
+// The grader's output directory may not exist yet on a fresh run, so
+// create it (recursively) before copying the front page into it.
+mkdirSync(outDir, { recursive: true });
 copyFileSync(src, dest);
 console.log(`main.ts: wrote ${dest} (${buf.length} bytes, ${size.width}x${size.height})`);
 
